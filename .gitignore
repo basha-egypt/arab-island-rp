@@ -1,0 +1,21 @@
+# build output
+dist/
+server/gamemodes/*.amx
+
+# open.mp server package (downloaded, not part of this repo)
+server/qawno/
+server/components/
+server/omp-server*
+server/config.json
+server/bans.json
+server/scriptfiles/
+server/*.db
+openmp/
+openmp.zip
+
+# never commit secrets or game files
+*.keystore
+*.jks
+local.properties
+*.apk
+texdb/

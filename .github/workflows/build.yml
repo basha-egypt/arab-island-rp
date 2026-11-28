@@ -1,0 +1,52 @@
+# Arab Island RP - CI
+#
+# Builds the gamemode (UTF-8 -> Windows-1256 -> pawncc) and packs mods.img on
+# every push / pull request, so a broken script or a bad mod file is caught
+# before a release. The compiled files are kept as workflow artifacts.
+#
+# Releases (with the APK) are published from a PC with tools/publish-release.ps1,
+# because the Android client is built from the private client source.
+
+name: build
+
+on:
+  push:
+    branches: [main]
+    paths: ['server/**', 'mods/**', 'tools/**', '.github/workflows/**']
+  pull_request:
+    paths: ['server/**', 'mods/**', 'tools/**', '.github/workflows/**']
+  workflow_dispatch:
+
+env:
+  OPENMP_VERSION: v1.6.7.3218
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download open.mp (for pawncc + includes)
+        shell: pwsh
+        run: |
+          $url = "https://github.com/openmultiplayer/open.mp/releases/download/$env:OPENMP_VERSION/open.mp-win-x86.zip"
+          for ($i = 1; $i -le 5; $i++) {
+            try { Invoke-WebRequest $url -OutFile openmp.zip; break } catch { if ($i -eq 5) { throw }; Start-Sleep -Seconds (5 * $i) }
+          }
+          Expand-Archive openmp.zip -DestinationPath openmp
+
+      - name: Build gamemode
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File server/tools/build-gamemode.ps1 -Qawno "$PWD/openmp/Server/qawno"
+
+      - name: Pack mods.img
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/pack-mods.ps1 -Out "$PWD/dist/mods.img"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arab-rp-build
+          path: |
+            server/gamemodes/arab_rp.amx
+            dist/mods.img
+          if-no-files-found: warn
