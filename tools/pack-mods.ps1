@@ -1,4 +1,4 @@
-# Arab Island RP - pack mods/vehicles and mods/skins into mods.img (GTA IMG v2).
+# Arab Island RP - pack mods/vehicles, skins, anims and graphics into mods.img (GTA IMG v2).
 #
 # The Android client loads texdb/mods.img after GTA's own archives, so a file
 # here replaces the original model with the same name (e.g. premier.dff +
@@ -11,7 +11,7 @@ param([string]$Out = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist\mods.im
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$sources = @('mods\vehicles', 'mods\skins') | ForEach-Object { Join-Path $root $_ } | Where-Object { Test-Path $_ }
+$sources = @('mods\vehicles', 'mods\skins', 'mods\anims') | ForEach-Object { Join-Path $root $_ } | Where-Object { Test-Path $_ }
 $allowed = '.dff', '.txd', '.col', '.ifp'
 
 $files = @($sources | ForEach-Object { Get-ChildItem $_ -File -Recurse } | Where-Object { $allowed -contains $_.Extension.ToLower() })

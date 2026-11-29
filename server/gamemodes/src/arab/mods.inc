@@ -1,18 +1,20 @@
 /*
-    Arab Island RP - mod registry (vehicles and skins).
+    Arab Island RP - vehicle mods.
 
     How mods work in this project
     -----------------------------
-    The Android client loads texdb/mods.img after the original archives, so a
-    model inside mods.img REPLACES the original model with the same file name
-    (for example premier.dff + premier.txd replace the Premier, model 426).
+    The Android client loads texdb/mods.img and points every model it contains
+    at that archive, so a model inside mods.img REPLACES the original model
+    with the same file name (for example admiral.dff + admiral.txd replace the
+    Admiral, model 445).
 
-    To add a car later:
-      1. put the .dff/.txd (named like the car you replace) into mods/vehicles/
-      2. rebuild mods.img (tools/build-mods.ps1) and publish a release
-      3. add one line to gModVehicles below so the server shows its new name
-
-    Nothing here needs new code: the dealership, /veh etc. read this table.
+    To add or rename a car:
+      1. put the .dff/.txd (named like the car you replace) in mods/vehicles/
+         (tools/optimize-car.py makes PC mods light enough for phones)
+      2. add or edit its line in mods/vehicles/catalog.json (name, price)
+      3. run tools/gen-catalog.py, rebuild mods.img (tools/pack-mods.ps1),
+         rebuild the gamemode and publish a release.
+    The dealership, parking and /v read catalog.inc, nothing else to change.
 */
 
 #if defined _arab_mods_included
@@ -20,45 +22,26 @@
 #endif
 #define _arab_mods_included
 
-enum E_MOD_VEHICLE
-{
-    mvModel,            // GTA model id that the mod replaces
-    mvName[32],         // name shown to players (Arabic or English)
-    mvPrice
-}
-
-// Example entries. Change the names when you add the real mods.
-new const gModVehicles[][E_MOD_VEHICLE] =
-{
-    {426, "Hyundai Elantra",    35000},     // replaces Premier
-    {596, "Police Charger",     0},         // replaces Police LS
-    {416, "Ambulance",          0},         // replaces Ambulance
-    {560, "Sultan",             60000}
-};
-
-enum E_MOD_SKIN
-{
-    msSkin,
-    msName[32]
-}
-
-new const gModSkins[][E_MOD_SKIN] =
-{
-    {280, "Police Officer"},
-    {274, "Paramedic"}
-};
+#include "arab/catalog.inc"
 
 stock GetModVehicleName(model, dest[], size)
 {
-    for (new i = 0; i < sizeof gModVehicles; i++)
+    new idx = Catalog_FindModel(model);
+    if (idx != -1)
     {
-        if (gModVehicles[i][mvModel] == model)
-        {
-            dest[0] = '\0';
-            strcat(dest, gModVehicles[i][mvName], size);
-            return 1;
-        }
+        dest[0] = '\0';
+        strcat(dest, gCatalog[idx][ctName], size);
+        return 1;
     }
     format(dest, size, "Vehicle %d", model);
     return 0;
+}
+
+// The tuk-tuk (cabbie mod) is always Egyptian orange, whatever colour was asked for.
+#define TUKTUK_MODEL        438
+#define TUKTUK_COLOR        6
+stock Mods_FixColors(vehicleid)
+{
+    if (vehicleid != INVALID_VEHICLE_ID && GetVehicleModel(vehicleid) == TUKTUK_MODEL)
+        ChangeVehicleColours(vehicleid, TUKTUK_COLOR, TUKTUK_COLOR);
 }

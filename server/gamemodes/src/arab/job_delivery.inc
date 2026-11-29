@@ -12,11 +12,13 @@
 #define DEPOT_X             2195.0
 #define DEPOT_Y             -2265.0
 #define DEPOT_Z             13.55
-#define DELIVERY_VEHICLE    414      // Mule
+#define DELIVERY_VEHICLE    482      // Toyota Hiace mod
 #define DELIVERY_PAY_MIN    250
 #define DELIVERY_PAY_RAND   201
 
-new gDeliveryVehicles[4];
+// one van per working player, created by /work and removed when the shift ends
+// (parked vans crowded the cargo yard)
+static gDeliveryVan[MAX_PLAYERS] = { INVALID_VEHICLE_ID, ... };
 
 // drop-off points inside Los Santos
 static const Float:gDeliveryPoints[][3] =
@@ -33,21 +35,27 @@ static const Float:gDeliveryPoints[][3] =
 
 stock bool:IsDeliveryVehicle(vehicleid)
 {
-    for (new i = 0; i < sizeof gDeliveryVehicles; i++)
+    if (vehicleid == INVALID_VEHICLE_ID || vehicleid == 0) return false;
+    for (new i = 0; i < MAX_PLAYERS; i++)
     {
-        if (gDeliveryVehicles[i] == vehicleid) return true;
+        if (gDeliveryVan[i] == vehicleid) return true;
     }
     return false;
+}
+
+stock Delivery_DestroyVan(playerid)
+{
+    if (gDeliveryVan[playerid] != INVALID_VEHICLE_ID)
+    {
+        DestroyVehicle(gDeliveryVan[playerid]);
+        gDeliveryVan[playerid] = INVALID_VEHICLE_ID;
+    }
 }
 
 stock Delivery_Init()
 {
     CreatePickup(1239, 1, DEPOT_X, DEPOT_Y, DEPOT_Z, -1);
-    Create3DTextLabel("Delivery Job\n/job", COLOR_YELLOW, DEPOT_X, DEPOT_Y, DEPOT_Z + 0.6, 15.0, 0);
-    for (new i = 0; i < sizeof gDeliveryVehicles; i++)
-    {
-        gDeliveryVehicles[i] = CreateVehicle(DELIVERY_VEHICLE, DEPOT_X + 6.0 + (i * 4.5), DEPOT_Y + 8.0, DEPOT_Z + 0.5, 0.0, 1, 1, 300);
-    }
+    Create3DTextLabel("وظيفة التوصيل\nاقترب واضغط الزر", COLOR_YELLOW, DEPOT_X, DEPOT_Y, DEPOT_Z + 0.6, 15.0, 0);
 }
 
 stock Delivery_Next(playerid)
@@ -65,9 +73,10 @@ stock Delivery_Next(playerid)
 
 stock Delivery_Stop(playerid)
 {
-    if (!IsValidPlayer(playerid)) return;
+    if (playerid < 0 || playerid >= MAX_PLAYERS) return;
+    Delivery_DestroyVan(playerid);
     Player[playerid][pWorking] = false;
-    DisablePlayerCheckpoint(playerid);
+    if (IsPlayerConnected(playerid)) DisablePlayerCheckpoint(playerid);
 }
 
 stock Delivery_OnCheckpoint(playerid)
@@ -76,7 +85,7 @@ stock Delivery_OnCheckpoint(playerid)
 
     if (!IsDeliveryVehicle(GetPlayerVehicleID(playerid)) || GetPlayerState(playerid) != PLAYER_STATE_DRIVER)
     {
-        SendClientMessage(playerid, COLOR_RED, "لازم تكون سايق شاحنة التوصيل.");
+        SendClientMessage(playerid, COLOR_RED, "يجب أن تقود شاحنة التوصيل.");
         return 1;
     }
 
@@ -85,7 +94,7 @@ stock Delivery_OnCheckpoint(playerid)
     Player[playerid][pDeliveries]++;
 
     new msg[128];
-    format(msg, sizeof msg, "تم التوصيل! كسبت $%d. مجموع توصيلاتك: %d", pay, Player[playerid][pDeliveries]);
+    format(msg, sizeof msg, "تم التوصيل! ربحت $%d. مجموع توصيلاتك: %d", pay, Player[playerid][pDeliveries]);
     SendClientMessage(playerid, COLOR_GREEN, msg);
 
     SavePlayer(playerid);
@@ -100,21 +109,21 @@ stock Delivery_OnCommand(playerid, const cmd[])
         if (!IsPlayerInRangeOfPoint(playerid, 3.0, DEPOT_X, DEPOT_Y, DEPOT_Z))
         {
             SetPlayerCheckpoint(playerid, DEPOT_X, DEPOT_Y, DEPOT_Z, 3.0);
-            return SendClientMessage(playerid, COLOR_GREY, "روح لمقر التوصيل (معلّم بالأحمر في الخريطة) واكتب /job."), 1;
+            return SendClientMessage(playerid, COLOR_GREY, "توجّه إلى مقر التوصيل (المعلّم بالأحمر في الخريطة) واكتب /job."), 1;
         }
         if (Player[playerid][pJob] == JOB_DELIVERY)
-            return SendClientMessage(playerid, COLOR_GREY, "أنت أصلاً سائق توصيل."), 1;
+            return SendClientMessage(playerid, COLOR_GREY, "أنت سائق توصيل بالفعل."), 1;
 
         Player[playerid][pJob] = JOB_DELIVERY;
         DisablePlayerCheckpoint(playerid);
-        SendClientMessage(playerid, COLOR_GREEN, "صرت سائق توصيل! اركب شاحنة واكتب /work.");
+        SendClientMessage(playerid, COLOR_GREEN, "أصبحت سائق توصيل! اكتب /work لاستلام شاحنتك.");
         SavePlayer(playerid);
         return 1;
     }
 
     if (!strcmp(cmd, "/quitjob", true))
     {
-        if (Player[playerid][pJob] == JOB_NONE) return SendClientMessage(playerid, COLOR_GREY, "ما عندك وظيفة."), 1;
+        if (Player[playerid][pJob] == JOB_NONE) return SendClientMessage(playerid, COLOR_GREY, "ليست لديك وظيفة."), 1;
         Player[playerid][pJob] = JOB_NONE;
         Delivery_Stop(playerid);
         SendClientMessage(playerid, COLOR_YELLOW, "استقلت من وظيفتك.");
@@ -124,26 +133,59 @@ stock Delivery_OnCommand(playerid, const cmd[])
 
     if (!strcmp(cmd, "/work", true))
     {
+        if (!License_Has(playerid))
+            return SendClientMessage(playerid, COLOR_RED, "تحتاج إلى رخصة قيادة للعمل سائقًا. توجّه إلى مركز التدريب (/license)."), 1;
         if (Player[playerid][pJob] != JOB_DELIVERY)
-            return SendClientMessage(playerid, COLOR_GREY, "أنت مو سائق توصيل. روح للمقر واكتب /job."), 1;
-        if (!IsDeliveryVehicle(GetPlayerVehicleID(playerid)) || GetPlayerState(playerid) != PLAYER_STATE_DRIVER)
-            return SendClientMessage(playerid, COLOR_GREY, "لازم تسوق شاحنة من مقر التوصيل."), 1;
+            return SendClientMessage(playerid, COLOR_GREY, "لست سائق توصيل. توجّه إلى المقر واكتب /job."), 1;
         if (Player[playerid][pWorking])
-            return SendClientMessage(playerid, COLOR_GREY, "أنت شغال أصلاً، اتبع النقطة الحمراء."), 1;
+            return SendClientMessage(playerid, COLOR_GREY, "أنت تعمل بالفعل، اتبع النقطة الحمراء."), 1;
+        if (!IsPlayerInRangeOfPoint(playerid, 30.0, DEPOT_X, DEPOT_Y, DEPOT_Z))
+        {
+            SetPlayerCheckpoint(playerid, DEPOT_X, DEPOT_Y, DEPOT_Z, 3.0);
+            return SendClientMessage(playerid, COLOR_GREY, "توجّه إلى مقر التوصيل واكتب /work لاستلام شاحنتك."), 1;
+        }
+        Delivery_DestroyVan(playerid);
+        gDeliveryVan[playerid] = CreateVehicle(DELIVERY_VEHICLE, DEPOT_X + 6.0, DEPOT_Y + 8.0, DEPOT_Z + 0.5, 0.0, 1, 1, -1);
+        if (gDeliveryVan[playerid] == INVALID_VEHICLE_ID)
+            return SendClientMessage(playerid, COLOR_RED, "لا توجد شاحنة متاحة الآن، حاول بعد قليل."), 1;
+        Keys_SetOwner(gDeliveryVan[playerid], playerid);
+        PutPlayerInVehicle(playerid, gDeliveryVan[playerid], 0);
 
         Player[playerid][pWorking] = true;
         Player[playerid][pRoute] = -1;
         Delivery_Next(playerid);
-        SendClientMessage(playerid, COLOR_GREEN, "بدأت الشغل! روح للنقطة الحمراء عشان توصل البضاعة.");
+        SendClientMessage(playerid, COLOR_GREEN, "بدأت العمل! توجّه إلى النقطة الحمراء لتوصيل البضاعة.");
         return 1;
     }
 
     if (!strcmp(cmd, "/stopwork", true))
     {
-        if (!Player[playerid][pWorking]) return SendClientMessage(playerid, COLOR_GREY, "أنت مو شغال."), 1;
+        if (!Player[playerid][pWorking]) return SendClientMessage(playerid, COLOR_GREY, "أنت لا تعمل الآن."), 1;
         Delivery_Stop(playerid);
-        SendClientMessage(playerid, COLOR_YELLOW, "وقفت الشغل.");
+        SendClientMessage(playerid, COLOR_YELLOW, "أوقفت العمل.");
         return 1;
     }
     return 0;
+}
+
+#define DIALOG_DELIVERY     131
+
+// the depot button: one menu instead of /job, /work, /stopwork, /quitjob
+stock Delivery_Menu(playerid)
+{
+    new list[256];
+    if (Player[playerid][pJob] != JOB_DELIVERY) list = "الانضمام إلى وظيفة التوصيل";
+    else if (!Player[playerid][pWorking]) list = "بدء العمل واستلام الشاحنة\nالاستقالة من الوظيفة";
+    else list = "إنهاء العمل وإرجاع الشاحنة\nالاستقالة من الوظيفة";
+    ShowPlayerDialog(playerid, DIALOG_DELIVERY, DIALOG_STYLE_LIST, "وظيفة التوصيل (من 250$ إلى 450$ لكل توصيلة)", list, "اختيار", "إغلاق");
+}
+
+stock Delivery_OnDialog(playerid, dialogid, response, listitem)
+{
+    if (dialogid != DIALOG_DELIVERY) return 0;
+    if (!response) return 1;
+    if (Player[playerid][pJob] != JOB_DELIVERY) return Delivery_OnCommand(playerid, "/job"), 1;
+    if (listitem == 1) return Delivery_OnCommand(playerid, "/quitjob"), 1;
+    if (Player[playerid][pWorking]) return Delivery_OnCommand(playerid, "/stopwork"), 1;
+    return Delivery_OnCommand(playerid, "/work"), 1;
 }

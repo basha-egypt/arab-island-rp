@@ -21,18 +21,26 @@ stock ShowHelp(playerid)
 {
     ShowPlayerDialog(playerid, DIALOG_HELP, DIALOG_STYLE_MSGBOX, "الأوامر",
         "الشات:\n\
-/me [فعل]  - تسوي حركة\n\
-/do [وصف]  - تصف شي حولك\n\
+/me [فعل]  - تؤدي فعلًا\n\
+/do [وصف]  - تصف ما حولك\n\
 /b [كلام]  - كلام خارج الرول (OOC)\n\
-/s [كلام]  - تصارخ\n\n\
+/s [كلام]  - تصرخ\n\n\
 معلومات:\n\
-/stats  - معلوماتك\n\n\
+/stats  - معلوماتك\n\
+/id  - هويتك   /gps  - الخريطة   /loc  - إرسال موقعك\n\
+/anim  - الحركات   /report  - مراسلة المشرفين\n\n\
+الحياة:\n\
+/eat  - الأكل ($40)   /drink  - الشرب ($15)   /sleep  - النوم\n\
+/mv  - قائمة السيارة (محرك، أنوار، قفل)\n\n\
+التجربة:\n\
+/v [رقم أو اسم]  - إنزال سيارة للتجربة\n\
+/dv  - إزالة سيارة التجربة\n\n\
 الوظائف:\n\
-/job  - تتوظف (عند مقر التوصيل)\n\
-/work  - تبدأ الشغل\n\
-/stopwork  - توقف الشغل\n\
-/quitjob  - تستقيل",
-        "تمام", "");
+/job  - التوظيف (عند مقر التوصيل)\n\
+/work  - بدء العمل\n\
+/stopwork  - إيقاف العمل\n\
+/quitjob  - الاستقالة",
+        "حسنًا", "");
 }
 
 // returns 1 if handled
@@ -50,7 +58,7 @@ stock Chat_OnCommand(playerid, const cmd[], const params[])
     {
         new jobname[24] = "عاطل";
         if (Player[playerid][pJob] == JOB_DELIVERY) jobname = "سائق توصيل";
-        format(msg, sizeof msg, "الاسم: %s  |  الفلوس: $%d  |  الوظيفة: %s  |  التوصيلات: %d",
+        format(msg, sizeof msg, "الاسم: %s  |  المال: $%d  |  الوظيفة: %s  |  التوصيلات: %d",
             GetRPName(playerid), Player[playerid][pMoney], jobname, Player[playerid][pDeliveries]);
         SendClientMessage(playerid, COLOR_BLUE, msg);
         return 1;
@@ -83,7 +91,7 @@ stock Chat_OnCommand(playerid, const cmd[], const params[])
     if (!strcmp(cmd, "/s", true))
     {
         if (params[0] == '\0') return SendClientMessage(playerid, COLOR_GREY, "الاستخدام: /s [كلام]"), 1;
-        format(msg, sizeof msg, "%s يصارخ: %s!", GetRPName(playerid), params);
+        format(msg, sizeof msg, "%s يصرخ: %s!", GetRPName(playerid), params);
         ProxMessage(playerid, SHOUT_RANGE, COLOR_WHITE, msg);
         return 1;
     }

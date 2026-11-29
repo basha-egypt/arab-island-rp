@@ -19,3 +19,14 @@ openmp.zip
 local.properties
 *.apk
 texdb/
+
+# mod binaries ship inside the release mods.img, not in git
+mods/**/*.dff
+mods/**/*.txd
+mods/**/*.ifp
+mods/**/*.img
+mods/**/*.png
+
+# server-only secrets: never publish
+**/beta_keys.txt
+**/owner.txt

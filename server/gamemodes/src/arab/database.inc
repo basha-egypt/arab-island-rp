@@ -37,8 +37,28 @@ stock Database_Init()
         admin INTEGER DEFAULT 0,\
         x REAL DEFAULT 0, y REAL DEFAULT 0, z REAL DEFAULT 0, a REAL DEFAULT 0,\
         interior INTEGER DEFAULT 0)");
-    // upgrade older databases created before the admin column existed
+    // upgrade older databases (each ALTER fails harmlessly once the column exists)
     DBExec("ALTER TABLE accounts ADD COLUMN admin INTEGER DEFAULT 0");
+    DBExec("ALTER TABLE accounts ADD COLUMN skin_chosen INTEGER DEFAULT 0");
+    DBExec("ALTER TABLE accounts ADD COLUMN house INTEGER DEFAULT 0");
+    DBExec("ALTER TABLE accounts ADD COLUMN org INTEGER DEFAULT 0");
+    DBExec("ALTER TABLE accounts ADD COLUMN level INTEGER DEFAULT 1");
+    DBExec("ALTER TABLE accounts ADD COLUMN playtime INTEGER DEFAULT 0");
+    DBExec("ALTER TABLE accounts ADD COLUMN jail INTEGER DEFAULT 0");
+    DBExec("ALTER TABLE accounts ADD COLUMN muted INTEGER DEFAULT 0");
+    DBExec("CREATE TABLE IF NOT EXISTS bans (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT COLLATE NOCASE, serial TEXT DEFAULT '', reason TEXT DEFAULT '', admin TEXT DEFAULT '', until INTEGER DEFAULT 0, made INTEGER DEFAULT 0)");
+    // players from before the character screen already have their own skin
+    DBExec("UPDATE accounts SET skin_chosen=1 WHERE skin<>60 AND skin_chosen=0");
+    // only the two mod skins are allowed now: everyone else picks again
+    DBExec("UPDATE accounts SET skin=60, skin_chosen=0 WHERE skin NOT IN (56,60)");
+    DBExec("CREATE TABLE IF NOT EXISTS owned_vehicles (\
+        id INTEGER PRIMARY KEY AUTOINCREMENT,\
+        owner INTEGER NOT NULL,\
+        model INTEGER NOT NULL,\
+        c1 INTEGER DEFAULT 1,\
+        c2 INTEGER DEFAULT 1)");
+    // cars from the old mod list are gone from the game: remove them from garages
+    DBExec("DELETE FROM owned_vehicles WHERE model NOT IN (438,554,422,482,566,421,529,458,559,561,415,480,451,541)");
 }
 
 stock Database_Close()
@@ -71,6 +91,14 @@ stock bool:LoadAccount(playerid)
         Player[playerid][pZ] = DB_GetFieldFloatByName(r, "z");
         Player[playerid][pA] = DB_GetFieldFloatByName(r, "a");
         Player[playerid][pInterior] = DB_GetFieldIntByName(r, "interior");
+        Player[playerid][pSkinChosen] = DB_GetFieldIntByName(r, "skin_chosen") != 0;
+        Player[playerid][pHouse] = DB_GetFieldIntByName(r, "house");
+        Player[playerid][pOrg] = DB_GetFieldIntByName(r, "org");
+        Player[playerid][pLevel] = DB_GetFieldIntByName(r, "level");
+        if (Player[playerid][pLevel] < 1) Player[playerid][pLevel] = 1;
+        Player[playerid][pPlayMinutes] = DB_GetFieldIntByName(r, "playtime");
+        Player[playerid][pJailMinutes] = DB_GetFieldIntByName(r, "jail");
+        Player[playerid][pMutedUntil] = DB_GetFieldIntByName(r, "muted");
     }
     DB_FreeResultSet(r);
     return found;
@@ -97,12 +125,20 @@ stock SavePlayer(playerid)
         Player[playerid][pInterior] = GetPlayerInterior(playerid);
     }
 
-    new query[320];
+    new query[400];
     format(query, sizeof query,
-        "UPDATE accounts SET money=%d, skin=%d, job=%d, deliveries=%d, x=%f, y=%f, z=%f, a=%f, interior=%d WHERE id=%d",
+        "UPDATE accounts SET money=%d, skin=%d, job=%d, deliveries=%d, x=%f, y=%f, z=%f, a=%f, interior=%d, level=%d, playtime=%d, jail=%d, muted=%d WHERE id=%d",
         Player[playerid][pMoney], Player[playerid][pSkin], Player[playerid][pJob], Player[playerid][pDeliveries],
         Player[playerid][pX], Player[playerid][pY], Player[playerid][pZ], Player[playerid][pA],
-        Player[playerid][pInterior], Player[playerid][pID]);
+        Player[playerid][pInterior], Player[playerid][pLevel], Player[playerid][pPlayMinutes],
+        Player[playerid][pJailMinutes], Player[playerid][pMutedUntil], Player[playerid][pID]);
+    DBExec(query);
+}
+
+stock UpdatePassword(playerid, const hash[], const salt[])
+{
+    new query[200];
+    format(query, sizeof query, "UPDATE accounts SET hash='%s', salt='%s' WHERE id=%d", hash, salt, Player[playerid][pID]);
     DBExec(query);
 }
 

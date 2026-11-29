@@ -67,9 +67,44 @@ enum E_PLAYER
     pInterior,
     pLoginTries,
     bool:pWorking,
-    pRoute
+    pRoute,
+    pLinkUntil,
+    bool:pSkinChosen,
+    pHouse,
+    pOrg,
+    pLevel,             // 1+, rises with time played (level.inc)
+    pPlayMinutes,       // minutes played in total
+    pMutedUntil,        // gettime() until the player may chat again (admin /mute)
+    pJailMinutes,       // admin jail minutes left (admin.inc)
+    bool:pAduty,        // admin on duty (red name, map teleport)
+    bool:pFrozen,
+    bool:pBetaOk        // tester code checked (beta.inc)
 }
 new Player[MAX_PLAYERS][E_PLAYER];
+
+// ------------------------------------------------------------------
+// The big action button: "#ARACT:<key>" shows it, "#ARACT:" hides it,
+// and the button sends "/act". One place keeps the shown key so modules
+// never fight over it.
+// ------------------------------------------------------------------
+static gActShown[MAX_PLAYERS][12];
+
+stock Act_Set(playerid, const key[])
+{
+    if (playerid < 0 || playerid >= MAX_PLAYERS || !IsPlayerConnected(playerid)) return;
+    if (key[0] == '\0' && gActShown[playerid][0] == '\0') return;
+    if (key[0] != '\0' && gActShown[playerid][0] != '\0' && !strcmp(key, gActShown[playerid])) return;
+    gActShown[playerid][0] = '\0';
+    strcat(gActShown[playerid], key, sizeof gActShown[]);
+    new msg[24];
+    format(msg, sizeof msg, "#ARACT:%s", key);
+    SendClientMessage(playerid, -1, msg);
+}
+
+stock Act_Reset(playerid)
+{
+    gActShown[playerid][0] = '\0';
+}
 
 // ------------------------------------------------------------------
 // Safe helpers (always check ids before indexing arrays)
@@ -105,6 +140,8 @@ stock GetRPName(playerid)
 }
 
 // Firstname_Lastname, letters only, capital first letters
+forward bool:IsReservedName(const name[]);
+
 stock bool:IsValidRPName(const name[])
 {
     new len = strlen(name), underscore = -1, count = 0;
@@ -124,7 +161,22 @@ stock bool:IsValidRPName(const name[])
     if (underscore < 2 || len - underscore - 1 < 2) return false;
     if (!(name[0] >= 'A' && name[0] <= 'Z')) return false;
     if (!(name[underscore + 1] >= 'A' && name[underscore + 1] <= 'Z')) return false;
+    if (IsReservedName(name)) return false;
     return true;
+}
+
+// Placeholder / example names (the launcher blocks the same list).
+stock bool:IsReservedName(const name[])
+{
+    static const reserved[][] = {
+        "Nick_Name", "Ahmed_Ali", "Player_Name", "First_Last", "Name_Surname",
+        "Your_Name", "Test_Test", "Admin_Admin"
+    };
+    for (new i = 0; i < sizeof reserved; i++)
+    {
+        if (!strcmp(name, reserved[i], true)) return true;
+    }
+    return false;
 }
 
 stock GenerateSalt(dest[], size)
@@ -191,4 +243,66 @@ stock SplitCommand(const cmdtext[], cmd[], cmdSize, params[], paramsSize)
         strmid(cmd, cmdtext, 0, space, cmdSize);
         strmid(params, cmdtext, space + 1, strlen(cmdtext), paramsSize);
     }
+}
+
+// n-th word of src (0-based, split on spaces) -> dest; returns false if missing
+stock bool:GetToken(const src[], index, dest[], size)
+{
+    dest[0] = '\0';
+    new i = 0, len = strlen(src), n = 0;
+    while (i < len)
+    {
+        while (i < len && src[i] == ' ') i++;
+        if (i >= len) break;
+        new start = i;
+        while (i < len && src[i] != ' ') i++;
+        if (n == index)
+        {
+            strmid(dest, src, start, i, size);
+            return true;
+        }
+        n++;
+    }
+    return false;
+}
+
+// everything after the n-th word (for reasons / messages)
+stock GetRest(const src[], index, dest[], size)
+{
+    dest[0] = '\0';
+    new i = 0, len = strlen(src), n = 0;
+    while (i < len && n < index)
+    {
+        while (i < len && src[i] == ' ') i++;
+        while (i < len && src[i] != ' ') i++;
+        n++;
+    }
+    while (i < len && src[i] == ' ') i++;
+    if (i < len) strmid(dest, src, i, len, size);
+}
+
+// player id or part of a name -> playerid (INVALID_PLAYER_ID if none / several)
+stock FindPlayer(const text[])
+{
+    if (text[0] == '\0') return INVALID_PLAYER_ID;
+    new bool:digits = true;
+    for (new i = 0; text[i] != '\0'; i++) if (text[i] < '0' || text[i] > '9') { digits = false; break; }
+    if (digits)
+    {
+        new id = strval(text);
+        return (id >= 0 && id < MAX_PLAYERS && IsPlayerConnected(id)) ? id : INVALID_PLAYER_ID;
+    }
+    new found = INVALID_PLAYER_ID;
+    for (new i = 0; i < MAX_PLAYERS; i++)
+    {
+        if (!IsPlayerConnected(i)) continue;
+        new name[MAX_PLAYER_NAME + 1];
+        GetPlayerName(i, name, sizeof name);
+        if (strfind(name, text, true) != -1)
+        {
+            if (found != INVALID_PLAYER_ID) return INVALID_PLAYER_ID;
+            found = i;
+        }
+    }
+    return found;
 }
