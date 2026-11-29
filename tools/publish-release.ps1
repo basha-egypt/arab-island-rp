@@ -81,11 +81,11 @@ if ($DryRun) { Write-Host 'DryRun: release not created.'; exit 0 }
 $notes = @"
 ## Arab Island RP $Version
 
-**للاعبين:** حمّل ArabIslandRP.apk وثبّته على جوالك.
+**للاعبين:** نزّل ArabIslandRP.apk وثبّته على هاتفك. يحمّل التطبيق ملفات اللعبة والمودات تلقائيًا.
 
-**لصاحب السيرفر:** arab-rp-server.zip فيه الـ gamemode جاهز ومصادره.
+**لصاحب الخادم:** يحتوي arab-rp-server.zip على سكربت الخادم الجاهز ومصادره.
 
-manifest.json يستخدمه التطبيق عشان يعرف التحديثات والمودات الجديدة تلقائياً.
+يستخدم التطبيق manifest.json لمعرفة التحديثات والمودات الجديدة تلقائيًا، ولا يسمح باللعب قبل التحديث.
 "@
 $assets = Get-ChildItem $dist | ForEach-Object { $_.FullName }
 & gh release create $tag @assets --repo $Repo --title "Arab Island RP $Version" --notes $notes
