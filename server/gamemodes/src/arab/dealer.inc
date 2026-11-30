@@ -22,7 +22,7 @@
 #define SHOW_X          2146.0      // display spot in the lot (private world)
 #define SHOW_Y          -1152.0
 #define SHOW_Z          24.5
-#define SHOW_A          45.0
+#define SHOW_A          195.0       // front of the car faces the showroom camera
 #define DEALER_ICON     52          // $ icon
 
 static gShowCar[MAX_PLAYERS] = { INVALID_VEHICLE_ID, ... };
@@ -42,9 +42,24 @@ stock Dealer_OnSpawn(playerid)
     SetPlayerMapIcon(playerid, 30, DEALER_X, DEALER_Y, DEALER_Z, DEALER_ICON, 0, MAPICON_GLOBAL);
 }
 
+forward Dealer_DropOld(vid);
+public Dealer_DropOld(vid)
+{
+    DestroyVehicle(vid);
+    return 1;
+}
+
 static Dealer_ShowCar(playerid)
 {
-    if (gShowCar[playerid] != INVALID_VEHICLE_ID) DestroyVehicle(gShowCar[playerid]);
+    // the new car gets a new id; the old one is removed a moment later (the client also
+    // hides a removed car for a few frames before destroying it)
+    new old = gShowCar[playerid];
+    gShowCar[playerid] = INVALID_VEHICLE_ID;
+    if (old != INVALID_VEHICLE_ID)
+    {
+        SetVehicleVirtualWorld(old, 9999);       // gone from view at once, no overlap with the new car
+        SetTimerEx("Dealer_DropOld", 300, false, "i", old);
+    }
     new idx = gShowIdx[playerid];
     gShowCar[playerid] = CreateVehicle(gCatalog[idx][ctModel], SHOW_X, SHOW_Y, SHOW_Z + 0.4, SHOW_A,
         gShowC1[playerid], gShowC2[playerid], -1);
@@ -52,15 +67,35 @@ static Dealer_ShowCar(playerid)
     if (gShowCar[playerid] != INVALID_VEHICLE_ID)
     {
         SetVehicleVirtualWorld(gShowCar[playerid], 4000 + playerid);
-        SetVehicleParamsEx(gShowCar[playerid], false, true, false, true, false, false, false);
+        // headlights stay off: a showroom car destroyed with its lights on corrupted the
+        // client (freed light/marker models, random crashes on next/next)
+        SetVehicleParamsEx(gShowCar[playerid], false, false, false, true, false, false, false);
     }
+}
+
+// The showroom page covers the right side (info panel) and the bottom (car cards).
+// The camera stands back and looks a little to the right of and below the car, so
+// the car sits whole in the free middle-left part of the screen.
+static Dealer_CamAt(Float:t, &Float:cx, &Float:cy, &Float:cz, &Float:lx, &Float:ly, &Float:lz)
+{
+    new Float:d = 12.0;
+    cx = SHOW_X + d * floatsin(t, degrees);
+    cy = SHOW_Y + d * floatcos(t, degrees);
+    cz = SHOW_Z + 2.6;
+    // right of the view direction = (-cos t, sin t)
+    lx = SHOW_X - 3.2 * floatcos(t, degrees);
+    ly = SHOW_Y + 3.2 * floatsin(t, degrees);
+    lz = SHOW_Z - 1.0;
 }
 
 static Dealer_Camera(playerid)
 {
-    // slow half circle around the car
-    InterpolateCameraPos(playerid, SHOW_X + 6.0, SHOW_Y - 4.0, SHOW_Z + 1.8, SHOW_X - 5.0, SHOW_Y - 5.0, SHOW_Z + 1.6, 9000, CAMERA_MOVE);
-    InterpolateCameraLookAt(playerid, SHOW_X, SHOW_Y, SHOW_Z + 0.4, SHOW_X, SHOW_Y, SHOW_Z + 0.4, 9000, CAMERA_MOVE);
+    // A fixed camera (no slow move): the client's interpolated camera, while showroom cars
+    // are created and destroyed, corrupted the game's memory (random crashes on next/next).
+    new Float:cx, Float:cy, Float:cz, Float:lx, Float:ly, Float:lz;
+    Dealer_CamAt(160.0, cx, cy, cz, lx, ly, lz);
+    SetPlayerCameraPos(playerid, cx, cy, cz);
+    SetPlayerCameraLookAt(playerid, lx, ly, lz, CAMERA_CUT);
 }
 
 static Dealer_Push(playerid)
@@ -71,9 +106,15 @@ static Dealer_Push(playerid)
     SendClientMessage(playerid, -1, msg);
 }
 
+static Float:gShopBack[MAX_PLAYERS][4];
+
 static Dealer_Enter(playerid)
 {
     gInShop[playerid] = true;
+    // the player stands behind the camera while in the showroom (not in the shot)
+    GetPlayerPos(playerid, gShopBack[playerid][0], gShopBack[playerid][1], gShopBack[playerid][2]);
+    GetPlayerFacingAngle(playerid, gShopBack[playerid][3]);
+    SetPlayerPos(playerid, SHOW_X + 16.0 * floatsin(165.0, degrees), SHOW_Y + 16.0 * floatcos(165.0, degrees), SHOW_Z + 0.3);
     gShowIdx[playerid] = 0;
     gShowC1[playerid] = 1; gShowC2[playerid] = 1;
     SetPlayerVirtualWorld(playerid, 4000 + playerid);
@@ -94,6 +135,11 @@ static Dealer_Leave(playerid)
     }
     SendClientMessage(playerid, -1, "#ARUI:close");
     SetPlayerVirtualWorld(playerid, 0);
+    if (IsPlayerConnected(playerid) && gShopBack[playerid][0] != 0.0)
+    {
+        SetPlayerPos(playerid, gShopBack[playerid][0], gShopBack[playerid][1], gShopBack[playerid][2]);
+        SetPlayerFacingAngle(playerid, gShopBack[playerid][3]);
+    }
     TogglePlayerControllable(playerid, true);
     SetCameraBehindPlayer(playerid);
 }

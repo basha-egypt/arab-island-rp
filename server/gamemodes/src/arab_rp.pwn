@@ -46,7 +46,8 @@
 #include "arab/vehicles.inc"
 #include "arab/hud.inc"
 #include "arab/inventory.inc"
-#include "arab/voice.inc"
+#include "arab/cinema.inc"
+// #include "arab/voice.inc"   // voice chat off: the client voice module corrupts memory (crashes), see voice.inc
 
 main()
 {
@@ -93,7 +94,7 @@ public OnPlayerConnect(playerid)
 {
     Accounts_OnConnect(playerid);
     Act_Reset(playerid);
-    Voice_OnConnect(playerid);
+    // Voice_OnConnect(playerid);
     SetPlayerColor(playerid, 0xFFFFFFFF);
     if (IsPlayerConnected(playerid)) Admin_CheckBan(playerid);
     return 1;
@@ -116,7 +117,8 @@ public OnPlayerDisconnect(playerid, reason)
     Admin_OnDisconnect(playerid);
     Beta_OnDisconnect(playerid);
     Keys_OnDisconnect(playerid);
-    Voice_OnDisconnect(playerid);
+    Cine_OnDisconnect(playerid);
+    // Voice_OnDisconnect(playerid);
     Player[playerid][pLogged] = false;
     return 1;
 }
@@ -136,6 +138,7 @@ new gFixPoseLeft[MAX_PLAYERS], gFixPoseTimer[MAX_PLAYERS];
 
 public OnPlayerSpawn(playerid)
 {
+    Cine_Stop(playerid);
     Accounts_OnSpawn(playerid);
     if (IsLogged(playerid))
     {
@@ -221,6 +224,7 @@ public OnPlayerCommandText(playerid, cmdtext[])
     if (Delivery_OnCommand(playerid, cmd)) return 1;
     if (Admin_OnCommand(playerid, cmd, params)) return 1;
     if (Level_OnCommand(playerid, cmd)) return 1;
+    if (Cine_OnCommand(playerid, cmd, params)) return 1;
     if (Vehicles_OnCommand(playerid, cmd, params)) return 1;
     if (Hud_OnCommand(playerid, cmd, params)) return 1;
     if (Inventory_OnCommand(playerid, cmd, params)) return 1;
