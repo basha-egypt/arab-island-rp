@@ -21,7 +21,7 @@
 #define _arab_beta_included
 
 #define BETA_ENABLED        true
-#define MIN_APP_VERSION     4           // app versionCode; raise it with every required update
+#define MIN_APP_VERSION     5           // app versionCode; raise it with every required update
 #define BETA_TIMEOUT_S      10
 #define DIALOG_BETA         130
 

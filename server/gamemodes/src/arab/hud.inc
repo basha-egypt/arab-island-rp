@@ -188,7 +188,7 @@ static Hud_WakeUp(playerid, bool:rested)
 {
     gSleeping[playerid] = false;
     TogglePlayerControllable(playerid, true);
-    ClearAnimations(playerid);
+    ClearAnimations(playerid, SYNC_ALL);
     SendClientMessage(playerid, COLOR_GREEN, rested ? "استيقظت وأنت مرتاح." : "استيقظت من النوم.");
     return 1;
 }
@@ -258,14 +258,14 @@ stock Hud_OnCommand(playerid, const cmd[], const params[])
     if (!strcmp(cmd, "/salute", true))
     {
         if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return 1;
-        ApplyAnimation(playerid, "HORMAT", "HormatSam", 4.0, true, false, false, false, 0);
+        ApplyAnimation(playerid, "HORMAT", "HormatSam", 4.0, true, false, false, false, 0, SYNC_ALL);
         return 1;
     }
 
     if (!strcmp(cmd, "/stopanim", true))
     {
         if (gSleeping[playerid]) Hud_WakeUp(playerid, false);
-        else ClearAnimations(playerid);
+        else ClearAnimations(playerid, SYNC_ALL);
         return 1;
     }
 
@@ -306,7 +306,7 @@ stock Hud_OnCommand(playerid, const cmd[], const params[])
             return SendClientMessage(playerid, COLOR_GREY, "لا تملك مالًا كافيًا للطعام ($40)."), 1;
         GiveMoney(playerid, -EAT_PRICE);
         gHunger[playerid] = ClampNeed(gHunger[playerid] + 35);
-        ApplyAnimation(playerid, "FOOD", "EAT_Burger", 4.1, false, false, false, false, 0);
+        ApplyAnimation(playerid, "FOOD", "EAT_Burger", 4.1, false, false, false, false, 0, SYNC_ALL);
         format(msg, sizeof msg, "* %s يأكل.", GetRPName(playerid));
         ProxMessage(playerid, CHAT_RANGE, COLOR_ME, msg);
         Hud_Sync(playerid);
@@ -319,7 +319,7 @@ stock Hud_OnCommand(playerid, const cmd[], const params[])
             return SendClientMessage(playerid, COLOR_GREY, "لا تملك مالًا كافيًا للشراب ($15)."), 1;
         GiveMoney(playerid, -DRINK_PRICE);
         gThirst[playerid] = ClampNeed(gThirst[playerid] + 40);
-        ApplyAnimation(playerid, "BAR", "dnk_stndM_loop", 4.1, false, false, false, false, 0);
+        ApplyAnimation(playerid, "BAR", "dnk_stndM_loop", 4.1, false, false, false, false, 0, SYNC_ALL);
         format(msg, sizeof msg, "* %s يشرب.", GetRPName(playerid));
         ProxMessage(playerid, CHAT_RANGE, COLOR_ME, msg);
         Hud_Sync(playerid);
@@ -333,7 +333,7 @@ stock Hud_OnCommand(playerid, const cmd[], const params[])
             return SendClientMessage(playerid, COLOR_GREY, "يجب أن تكون واقفًا على الأرض."), 1;
         gSleeping[playerid] = true;
         TogglePlayerControllable(playerid, false);
-        ApplyAnimation(playerid, "CRACK", "crckidle2", 4.1, true, false, false, false, 0);
+        ApplyAnimation(playerid, "CRACK", "crckidle2", 4.1, true, false, false, false, 0, SYNC_ALL);
         SendClientMessage(playerid, COLOR_BLUE, "نمت. يزداد النوم كل دقيقة، اكتب /sleep مرة أخرى لتستيقظ.");
         return 1;
     }
@@ -363,11 +363,11 @@ stock Hud_OnDialog(playerid, dialogid, response, listitem, const inputtext[])
         if (listitem == 0)
         {
             if (gSleeping[playerid]) Hud_WakeUp(playerid, false);
-            else ClearAnimations(playerid);
+            else ClearAnimations(playerid, SYNC_ALL);
             return 1;
         }
         if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return 1;
-        ApplyAnimation(playerid, gAnimLib[listitem], gAnimName[listitem], 4.1, true, false, false, false, 0);
+        ApplyAnimation(playerid, gAnimLib[listitem], gAnimName[listitem], 4.1, true, false, false, false, 0, SYNC_ALL);
         return 1;
     }
 

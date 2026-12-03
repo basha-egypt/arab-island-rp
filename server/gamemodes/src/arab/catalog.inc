@@ -4,13 +4,15 @@
 #endif
 #define _arab_catalog_included
 
-#define CATALOG_SIZE 14
+#define CATALOG_SIZE 16
 
 enum E_CATALOG { ctModel, ctPrice, ctType, ctName[32] }
 new const gCatalog[CATALOG_SIZE][E_CATALOG] =
 {
     {438, 6000, 4, "Tuk-Tuk (Bajaj)"},
+    {547, 16000, 0, "Hyundai Verna (Accent GLE)"},
     {554, 22000, 2, "Toyota Hilux 2004"},
+    {550, 25000, 0, "Hyundai Elantra 2008"},
     {422, 30000, 2, "Isuzu D-Max 2018"},
     {482, 35000, 3, "Toyota Hiace High Roof"},
     {566, 45000, 5, "Honda Civic Type R"},

@@ -245,6 +245,9 @@ public Spawn_FixPose(playerid)
     // only while standing still: a real animation would be cut otherwise
     new Float:vx, Float:vy, Float:vz; GetPlayerVelocity(playerid, vx, vy, vz);
     if (vx * vx + vy * vy > 0.0004) return 1;
+    // only a player with NO animation (the T-pose this fixes): an animation the player
+    // started (sitting, etc.) was cut for everyone by this SYNC_ALL idle stance
+    if (GetPlayerAnimationIndex(playerid) != 0) return 1;
     ApplyAnimation(playerid, "PED", "IDLE_STANCE", 4.1, false, false, false, false, 1, SYNC_ALL);
     return 1;
 }

@@ -1,103 +1,117 @@
 {
-  "_readme": "Arab Island RP car list. One line per car mod: model = GTA model id the mod replaces, file = the .dff/.txd name, name = shown in the dealership, price in $, type = sedan/suv/pickup/van/classic/sport, dealer = false hides it from the dealership (police, monster trucks). Run tools/gen-catalog.py after editing: it writes the server table (server/gamemodes/src/arab/catalog.inc) and the dealership page list (client assets interfaces/dealer/catalog.js).",
-  "cars": [
-    {
-      "model": 438,
-      "file": "cabbie",
-      "name": "Tuk-Tuk (Bajaj)",
-      "price": 6000,
-      "type": "classic"
-    },
-    {
-      "model": 554,
-      "file": "yosemite",
-      "name": "Toyota Hilux 2004",
-      "price": 22000,
-      "type": "pickup"
-    },
-    {
-      "model": 422,
-      "file": "bobcat",
-      "name": "Isuzu D-Max 2018",
-      "price": 30000,
-      "type": "pickup"
-    },
-    {
-      "model": 482,
-      "file": "burrito",
-      "name": "Toyota Hiace High Roof",
-      "price": 35000,
-      "type": "van"
-    },
-    {
-      "model": 566,
-      "file": "tahoma",
-      "name": "Honda Civic Type R",
-      "price": 45000,
-      "type": "sport"
-    },
-    {
-      "model": 421,
-      "file": "washing",
-      "name": "Subaru WRX STI",
-      "price": 48000,
-      "type": "sport"
-    },
-    {
-      "model": 529,
-      "file": "willard",
-      "name": "Audi RS4 Avant",
-      "price": 80000,
-      "type": "sport"
-    },
-    {
-      "model": 458,
-      "file": "solair",
-      "name": "Jeep Grand Cherokee Trackhawk",
-      "price": 90000,
-      "type": "suv"
-    },
-    {
-      "model": 559,
-      "file": "jester",
-      "name": "Nissan GT-R R35",
-      "price": 115000,
-      "type": "sport"
-    },
-    {
-      "model": 561,
-      "file": "stratum",
-      "name": "Audi RS6 Avant",
-      "price": 120000,
-      "type": "sport"
-    },
-    {
-      "model": 415,
-      "file": "cheetah",
-      "name": "BMW i8 Roadster",
-      "price": 150000,
-      "type": "sport"
-    },
-    {
-      "model": 480,
-      "file": "comet",
-      "name": "Ferrari F12 Berlinetta",
-      "price": 320000,
-      "type": "sport"
-    },
-    {
-      "model": 451,
-      "file": "turismo",
-      "name": "McLaren 765LT",
-      "price": 360000,
-      "type": "sport"
-    },
-    {
-      "model": 541,
-      "file": "bullet",
-      "name": "Bugatti Divo",
-      "price": 5800000,
-      "type": "sport"
-    }
-  ]
+    "_readme":  "Arab Island RP car list. One line per car mod: model = GTA model id the mod replaces, file = the .dff/.txd name, name = shown in the dealership, price in $, type = sedan/suv/pickup/van/classic/sport, dealer = false hides it from the dealership (police, monster trucks). Run tools/gen-catalog.py after editing: it writes the server table (server/gamemodes/src/arab/catalog.inc) and the dealership page list (client assets interfaces/dealer/catalog.js).",
+    "cars":  [
+                 {
+                     "model":  438,
+                     "file":  "cabbie",
+                     "name":  "Tuk-Tuk (Bajaj)",
+                     "price":  6000,
+                     "type":  "classic"
+                 },
+                 {
+                     "model":  547,
+                     "file":  "primo",
+                     "name":  "Hyundai Verna (Accent GLE)",
+                     "price":  16000,
+                     "type":  "sedan"
+                 },
+                 {
+                     "model":  554,
+                     "file":  "yosemite",
+                     "name":  "Toyota Hilux 2004",
+                     "price":  22000,
+                     "type":  "pickup"
+                 },
+                 {
+                     "model":  550,
+                     "file":  "sunrise",
+                     "name":  "Hyundai Elantra 2008",
+                     "price":  25000,
+                     "type":  "sedan"
+                 },
+                 {
+                     "model":  422,
+                     "file":  "bobcat",
+                     "name":  "Isuzu D-Max 2018",
+                     "price":  30000,
+                     "type":  "pickup"
+                 },
+                 {
+                     "model":  482,
+                     "file":  "burrito",
+                     "name":  "Toyota Hiace High Roof",
+                     "price":  35000,
+                     "type":  "van"
+                 },
+                 {
+                     "model":  566,
+                     "file":  "tahoma",
+                     "name":  "Honda Civic Type R",
+                     "price":  45000,
+                     "type":  "sport"
+                 },
+                 {
+                     "model":  421,
+                     "file":  "washing",
+                     "name":  "Subaru WRX STI",
+                     "price":  48000,
+                     "type":  "sport"
+                 },
+                 {
+                     "model":  529,
+                     "file":  "willard",
+                     "name":  "Audi RS4 Avant",
+                     "price":  80000,
+                     "type":  "sport"
+                 },
+                 {
+                     "model":  458,
+                     "file":  "solair",
+                     "name":  "Jeep Grand Cherokee Trackhawk",
+                     "price":  90000,
+                     "type":  "suv"
+                 },
+                 {
+                     "model":  559,
+                     "file":  "jester",
+                     "name":  "Nissan GT-R R35",
+                     "price":  115000,
+                     "type":  "sport"
+                 },
+                 {
+                     "model":  561,
+                     "file":  "stratum",
+                     "name":  "Audi RS6 Avant",
+                     "price":  120000,
+                     "type":  "sport"
+                 },
+                 {
+                     "model":  415,
+                     "file":  "cheetah",
+                     "name":  "BMW i8 Roadster",
+                     "price":  150000,
+                     "type":  "sport"
+                 },
+                 {
+                     "model":  480,
+                     "file":  "comet",
+                     "name":  "Ferrari F12 Berlinetta",
+                     "price":  320000,
+                     "type":  "sport"
+                 },
+                 {
+                     "model":  451,
+                     "file":  "turismo",
+                     "name":  "McLaren 765LT",
+                     "price":  360000,
+                     "type":  "sport"
+                 },
+                 {
+                     "model":  541,
+                     "file":  "bullet",
+                     "name":  "Bugatti Divo",
+                     "price":  5800000,
+                     "type":  "sport"
+                 }
+             ]
 }

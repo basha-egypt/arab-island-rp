@@ -118,13 +118,13 @@ stock Inventory_OnCommand(playerid, const cmd[], const params[])
         if (item == 0) // sandwich
         {
             Hud_AddNeed(playerid, 0, 35);
-            ApplyAnimation(playerid, "FOOD", "EAT_Burger", 4.1, false, false, false, false, 0);
+            ApplyAnimation(playerid, "FOOD", "EAT_Burger", 4.1, false, false, false, false, 0, SYNC_ALL);
             format(msg, sizeof msg, "* %s يأكل شطيرة.", GetRPName(playerid));
         }
         else if (item == 1) // water
         {
             Hud_AddNeed(playerid, 1, 40);
-            ApplyAnimation(playerid, "BAR", "dnk_stndM_loop", 4.1, false, false, false, false, 0);
+            ApplyAnimation(playerid, "BAR", "dnk_stndM_loop", 4.1, false, false, false, false, 0, SYNC_ALL);
             format(msg, sizeof msg, "* %s يشرب الماء.", GetRPName(playerid));
         }
         else if (item == 5) // car key: lock / unlock your car, the key stays in the bag
