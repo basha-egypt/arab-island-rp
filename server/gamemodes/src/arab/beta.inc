@@ -194,7 +194,20 @@ stock Beta_OnCommand(playerid, const cmd[], const params[])
     if (!BETA_ENABLED || Player[playerid][pAdmin] > 0) { Beta_Pass(playerid, ""); return 1; }
 
     new why[96];
-    if (!Beta_TryCode(playerid, code, why, sizeof why)) Beta_AskCode(playerid, why);
+    if (!Beta_TryCode(playerid, code, why, sizeof why))
+    {
+        // The code is typed in the app (launcher) before "Play", not in a dialog here:
+        // tell the app to forget the bad code so it asks again next time, and leave.
+        gBetaWaiting[playerid] = false;
+        SendClientMessage(playerid, -1, "#ARBETA:bad");
+        new msg[160];
+        if (code[0] == '-' || code[0] == '\0')
+            format(msg, sizeof msg, "هذه نسخة تجريبية للمختبرين. أدخل كود المختبرين في التطبيق عند الضغط على «العب».");
+        else
+            format(msg, sizeof msg, "كود المختبرين غير صالح: %s أدخل كوداً صحيحاً في التطبيق.", why);
+        SendClientMessage(playerid, COLOR_RED, msg);
+        KickEx(playerid);
+    }
     return 1;
 }
 
