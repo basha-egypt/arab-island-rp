@@ -29,9 +29,9 @@ enum E_PARKING
 
 static const gParkings[][E_PARKING] =
 {
-    {"Unity Station",   1787.0, -1928.0, 13.38, 90.0,    1795.0, -1936.0, 13.38, 90.0},   // open lot south of the station, away from the spawn
-    {"Pershing Square", 1479.0, -1745.0, 13.55, 0.0,     1486.0, -1740.0, 13.55, 90.0},
-    {"Verona Mall",     1130.0, -1440.0, 15.80, 90.0,    1124.0, -1446.0, 15.80, 90.0}
+    {"Capital",         -105.8, 906.9, 7.0, 90.0,      -113.8, 906.9, 6.9, 90.0},    // public parking, capital
+    {"Pyramids",        -1023.4, -477.9, 33.8, 90.0,   -1015.4, -477.9, 33.6, 90.0}, // pyramids area
+    {"Airport",         1018.3, 1023.4, 28.4, 90.0,    1026.3, 1023.4, 28.2, 90.0}   // international airport
 };
 
 static gRentCar[MAX_PLAYERS] = { INVALID_VEHICLE_ID, ... };

@@ -16,12 +16,12 @@
 #endif
 #define _arab_dealer_included
 
-#define DEALER_X        2140.6      // Coutt and Schutz used-car lot (Jefferson)
-#define DEALER_Y        -1145.6
-#define DEALER_Z        24.78
-#define SHOW_X          2146.0      // display spot in the lot (private world)
-#define SHOW_Y          -1152.0
-#define SHOW_Z          24.5
+#define DEALER_X        580.7      // car dealer, Arab Island
+#define DEALER_Y        342.8
+#define DEALER_Z        21.2
+#define SHOW_X          586.7      // display spot in the lot (private world)
+#define SHOW_Y          336.8
+#define SHOW_Z          21.0
 #define SHOW_A          195.0       // front of the car faces the showroom camera
 #define DEALER_ICON     52          // $ icon
 

@@ -21,8 +21,8 @@ enum E_SPAWN_POINT
     Float:spCamX, Float:spCamY, Float:spCamZ
 }
 
-// Unity Station: open to everyone
-static const Float:gStation[E_SPAWN_POINT] = {1742.9, -1861.6, 13.58, 180.0, 1760.0, -1895.0, 32.0}; // facing south: the camera sits over the street, not under the canopy behind
+// main spawn in the capital: open to everyone
+static const Float:gStation[E_SPAWN_POINT] = {-148.1, 719.9, 8.9, 0.0, -148.1, 700.0, 16.0}; // capital street (Arab Island); the camera sits south of the spawn, looking north
 
 static bool:gChoosing[MAX_PLAYERS];
 

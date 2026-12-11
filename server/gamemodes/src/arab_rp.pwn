@@ -18,6 +18,7 @@
       vehicles.inc      /v and /dv test vehicles
       hud.inc           HUD needs sync + menu commands (/mv /gps /anim ...)
       inventory.inc     bag (inventory) shown by the client's bag screen
+      interiors.inc     walk-in buildings: 24/7, clothes, bar, police, hospital
 
     Build with tools/build-gamemode.ps1 (converts UTF-8 -> Windows-1256 and
     compiles to gamemodes/arab_rp.amx). Arabic text is shown correctly by the
@@ -46,7 +47,9 @@
 #include "arab/vehicles.inc"
 #include "arab/hud.inc"
 #include "arab/inventory.inc"
+#include "arab/interiors.inc"
 #include "arab/cinema.inc"
+#include "arab/phone.inc"
 // #include "arab/voice.inc"   // voice chat off: the client voice module corrupts memory (crashes), see voice.inc
 
 main()
@@ -75,6 +78,7 @@ public OnGameModeInit()
     Dealer_Init();
     Hud_Init();
     Inventory_Init();
+    Interiors_Init();
     Beta_Init();
     Level_Init();
     Admin_Init();
@@ -114,6 +118,8 @@ public OnPlayerDisconnect(playerid, reason)
     Vehicles_DestroyTest(playerid);
     Hud_OnDisconnect(playerid);
     Inventory_OnDisconnect(playerid);
+    Interiors_OnDisconnect(playerid);
+    Phone_OnDisconnect(playerid);
     Admin_OnDisconnect(playerid);
     Beta_OnDisconnect(playerid);
     Keys_OnDisconnect(playerid);
@@ -144,6 +150,8 @@ public OnPlayerSpawn(playerid)
     {
         Hud_OnSpawn(playerid);
         Inventory_OnSpawn(playerid);
+        Interiors_OnSpawn(playerid);
+        Phone_OnSpawn(playerid);
         Parking_OnSpawn(playerid);
         Dealer_OnSpawn(playerid);
         License_OnSpawn(playerid);
@@ -164,6 +172,8 @@ public OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
     if (Delivery_OnDialog(playerid, dialogid, response, listitem)) return 1;
     if (Parking_OnDialog(playerid, dialogid, response, listitem)) return 1;
     if (Hud_OnDialog(playerid, dialogid, response, listitem, inputtext)) return 1;
+    if (Inventory_OnDialog(playerid, dialogid, response, listitem)) return 1;
+    if (Interiors_OnDialog(playerid, dialogid, response, listitem)) return 1;
     if (dialogid == DIALOG_HELP || dialogid == DIALOG_AHELP) return 1;
     return 0;
 }
@@ -171,6 +181,7 @@ public OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
 public OnPlayerText(playerid, text[])
 {
     if (IsLogged(playerid) && Admin_IsMuted(playerid)) return 0;
+    if (IsLogged(playerid) && Phone_OnText(playerid, text)) return 0;
     return Chat_OnText(playerid, text);
 }
 
@@ -201,6 +212,12 @@ public OnPlayerEnterRaceCheckpoint(playerid)
     return 1;
 }
 
+public OnPlayerPickUpPickup(playerid, pickupid)
+{
+    Interiors_OnPickup(playerid, pickupid);
+    return 1;
+}
+
 public OnPlayerCommandText(playerid, cmdtext[])
 {
     if (!IsLogged(playerid)) return 1;
@@ -228,6 +245,8 @@ public OnPlayerCommandText(playerid, cmdtext[])
     if (Vehicles_OnCommand(playerid, cmd, params)) return 1;
     if (Hud_OnCommand(playerid, cmd, params)) return 1;
     if (Inventory_OnCommand(playerid, cmd, params)) return 1;
+    if (Interiors_OnCommand(playerid, cmd, params)) return 1;
+    if (Phone_OnCommand(playerid, cmd, params)) return 1;
 
     SendClientMessage(playerid, COLOR_GREY, "أمر غير معروف. اكتب /help");
     return 1;

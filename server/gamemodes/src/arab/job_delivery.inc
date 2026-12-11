@@ -9,9 +9,9 @@
 #endif
 #define _arab_job_delivery_included
 
-#define DEPOT_X             2195.0
-#define DEPOT_Y             -2265.0
-#define DEPOT_Z             13.55
+#define DEPOT_X             -1203.5
+#define DEPOT_Y             1203.5
+#define DEPOT_Z             16.7
 #define DELIVERY_VEHICLE    482      // Toyota Hiace mod
 #define DELIVERY_PAY_MIN    250
 #define DELIVERY_PAY_RAND   201
@@ -23,14 +23,14 @@ static gDeliveryVan[MAX_PLAYERS] = { INVALID_VEHICLE_ID, ... };
 // drop-off points inside Los Santos
 static const Float:gDeliveryPoints[][3] =
 {
-    {2495.0, -1687.0, 13.52},   // Grove Street
-    {2105.0, -1806.0, 13.55},   // Idlewood
-    {1479.0, -1745.0, 13.55},   // Pershing Square
-    {1130.0, -1440.0, 15.80},   // Verona Mall
-    {2225.0, -1160.0, 25.70},   // Jefferson
-    {1365.0, -1280.0, 13.55},   // Market
-    {1830.0, -1680.0, 13.55},   // Alhambra
-    {2410.0, -1490.0, 23.83}    // East Los Santos
+    {-148.1, 719.9, 8.9},       // capital
+    {-783.2, 1049.4, 22.3},     // economic housing 1 (moved off a v9 building)
+    {-1563.8, 212.7, 24.1},     // middle housing 1
+    {-2104.3, 482.9, 22.4},     // coast
+    {-1463.7, 583.0, 18.6},     // gas station 1
+    {-105.8, 906.9, 7.0},       // capital parking
+    {-82.6, 1478.7, 7.3},       // gas station 3
+    {-568.0, 2089.2, 4.0}       // delta village
 };
 
 stock bool:IsDeliveryVehicle(vehicleid)

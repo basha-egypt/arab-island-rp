@@ -43,9 +43,9 @@
 #define AUTOSAVE_MS         300000
 
 // spawn (Unity Station, Los Santos)
-#define SPAWN_X             1742.9
-#define SPAWN_Y             -1861.6
-#define SPAWN_Z             13.58
+#define SPAWN_X             -148.1
+#define SPAWN_Y             719.9
+#define SPAWN_Z             8.9
 #define SPAWN_A             0.0
 
 enum E_PLAYER
@@ -87,6 +87,8 @@ new Player[MAX_PLAYERS][E_PLAYER];
 // and the button sends "/act". One place keeps the shown key so modules
 // never fight over it.
 // ------------------------------------------------------------------
+forward bool:Interiors_SavePos(playerid);   // interiors.inc
+
 static gActShown[MAX_PLAYERS][12];
 
 stock Act_Set(playerid, const key[])

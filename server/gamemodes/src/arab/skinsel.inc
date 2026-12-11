@@ -13,10 +13,10 @@
 #endif
 #define _arab_skinsel_included
 
-// studio: Grove Street cul-de-sac (quiet, open, good light)
-#define STUDIO_X        2495.0
-#define STUDIO_Y        -1687.0
-#define STUDIO_Z        13.52
+// studio: capital street next to the main spawn
+#define STUDIO_X        -148.1
+#define STUDIO_Y        728.0
+#define STUDIO_Z        9.0
 
 static const gMaleSkins[] = { 60 };     // Jenya (mods/skins/omyst)
 static const gFemaleSkins[] = { 56 };   // Shizuko (mods/skins/ofyst)

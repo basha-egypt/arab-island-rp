@@ -25,21 +25,22 @@
 #define _arab_job_cargo_included
 
 #define CARGO_BOX_MODEL     1220
-#define CARGO_BOXES         6
+#define CARGO_BOXES         8           // 4 on the bed floor, 4 on top of them
 #define CARGO_ORDERS        4
 #define CARGO_LIFT_MS       1000
 #define CARGO_PUT_MS        900
 
 // warehouse (Ocean Docks, next to the delivery depot)
-#define CARGO_X             2181.0
-#define CARGO_Y             -2265.0
-#define CARGO_Z             13.55
-#define PALLET_X            2178.0
-#define PALLET_Y            -2258.0
-#define PALLET_Z            13.55
-#define TRUCK_X             2190.0      // open yard east of the dock (2186,-2256 is on a barrier)
-#define TRUCK_Y             -2270.0
-#define TRUCK_Z             13.55
+#define CARGO_X             -2554.6
+#define CARGO_Y             1023.4
+#define CARGO_Z             6.4
+#define PALLET_X            -2557.6
+#define PALLET_Y            1030.4
+#define PALLET_Z            6.4
+#define PALLET_FLOOR        5.4       // the dock floor at the pallet (measured)
+#define TRUCK_X             -2545.6      // open yard east of the dock (2186,-2256 is on a barrier)
+#define TRUCK_Y             1018.4
+#define TRUCK_Z             6.45
 #define TRUCK_A             0.0
 
 // the two job pickups: model, bed floor z, front row y, rear row y, tailgate y
@@ -55,12 +56,23 @@ static const Float:gCargoBed[2][4] =
 // shops that take deliveries: truck stop, then the door
 static const Float:gShops[][6] =
 {
-    {1352.3, -1752.0, 13.38,   1352.3, -1759.2, 13.55},   // 24/7 Commerce
-    {1833.0, -1835.0, 13.38,   1833.7, -1842.6, 13.58},   // 24/7 Unity
-    {1928.0, -1784.0, 13.38,   1928.6, -1776.3, 13.55},   // Xoomer Idlewood
-    {2244.0, -1656.0, 15.29,   2244.4, -1665.5, 15.48},   // Binco Ganton
-    {2310.0, -1636.0, 14.62,   2310.0, -1643.0, 14.83}    // Ten Green Bottles
+    {1.9, 719.9, 4.95,         1.9, 727.0, 4.97},         // capital, east
+    {-101.7, 862.6, 6.36,      -101.7, 869.6, 6.36},      // capital, north
+    {-264.6, 804.5, 9.74,      -264.6, 811.5, 9.73},      // capital, north-west
+    {-250.0, 645.8, 10.49,     -250.0, 652.8, 10.49},     // capital, west
+    {-101.7, 577.2, 7.55,      -101.7, 584.2, 7.73}       // capital, south
 };
+
+// is the player standing at a shop door? (inventory.inc: /buy)
+stock bool:Cargo_NearShop(playerid, Float:range)
+{
+    if (GetPlayerVirtualWorld(playerid) != 0) return false;
+    for (new i = 0; i < sizeof gShops; i++)
+    {
+        if (IsPlayerInRangeOfPoint(playerid, range, gShops[i][3], gShops[i][4], gShops[i][5])) return true;
+    }
+    return false;
+}
 
 enum { CARGO_IDLE, CARGO_NOORDER, CARGO_LOADING, CARGO_DRIVING, CARGO_UNLOADING }
 enum { ACT_NONE, ACT_MENU, ACT_TAKE, ACT_LOAD, ACT_UNLOAD, ACT_DELIVER, ACT_WAIT }
@@ -86,11 +98,13 @@ stock Cargo_Init()
 {
     CreatePickup(1239, 1, CARGO_X, CARGO_Y, CARGO_Z, 0);
     Create3DTextLabel("نقل البضائع\nإيسوزو دي ماكس / هايلكس", COLOR_YELLOW, CARGO_X, CARGO_Y, CARGO_Z + 0.6, 15.0, 0);
-    CreateObject(1271, PALLET_X, PALLET_Y, PALLET_Z - 0.6, 0.0, 0.0, 0.0);
-    CreateObject(CARGO_BOX_MODEL, PALLET_X + 0.7, PALLET_Y, PALLET_Z - 0.5, 0.0, 0.0, 10.0);
-    CreateObject(CARGO_BOX_MODEL, PALLET_X - 0.7, PALLET_Y, PALLET_Z - 0.5, 0.0, 0.0, -8.0);
-    CreateObject(CARGO_BOX_MODEL, PALLET_X + 0.7, PALLET_Y, PALLET_Z + 0.1, 0.0, 0.0, 4.0);
-    Create3DTextLabel("الصناديق", COLOR_WHITE, PALLET_X, PALLET_Y, PALLET_Z + 0.9, 12.0, 0);
+    // the pallet stands on the loading dock (floor PALLET_FLOOR, higher than the street):
+    // the boxes were placed for the street and sat inside the dock floor
+    CreateObject(1271, PALLET_X, PALLET_Y, PALLET_FLOOR, 0.0, 0.0, 0.0);
+    CreateObject(CARGO_BOX_MODEL, PALLET_X + 0.7, PALLET_Y, PALLET_FLOOR + BOX_HALF_H, 0.0, 0.0, 10.0);
+    CreateObject(CARGO_BOX_MODEL, PALLET_X - 0.7, PALLET_Y, PALLET_FLOOR + BOX_HALF_H, 0.0, 0.0, -8.0);
+    CreateObject(CARGO_BOX_MODEL, PALLET_X + 0.7, PALLET_Y, PALLET_FLOOR + BOX_HALF_H * 3.0, 0.0, 0.0, 4.0);
+    Create3DTextLabel("الصناديق", COLOR_WHITE, PALLET_X, PALLET_Y, PALLET_FLOOR + 1.6, 12.0, 0);
 }
 
 // ---------------------------------------------------------------- helpers
@@ -100,9 +114,12 @@ static Cargo_SlotPos(playerid, slot, &Float:x, &Float:y, &Float:z)
     new c = gCar[playerid];
     new Float:floorZ = gCargoBed[c][0] + BOX_HALF_H;
     x = (slot % 2) ? BOX_COL_X : -BOX_COL_X;
+    // bottom layer: 0-1 front row, 2-3 rear row; top layer (on top of them): 4-5 front, 6-7 rear
+    new Float:topZ = floorZ + 2.0 * BOX_HALF_H - 0.02;
     if (slot < 2)       { y = gCargoBed[c][1]; z = floorZ; }
     else if (slot < 4)  { y = gCargoBed[c][2]; z = floorZ; }
-    else                { y = gCargoBed[c][1]; z = floorZ + 2.0 * BOX_HALF_H - 0.02; }
+    else if (slot < 6)  { y = gCargoBed[c][1]; z = topZ; }
+    else                { y = gCargoBed[c][2]; z = topZ; }
 }
 
 static Cargo_ShowCarry(playerid, bool:hold)
@@ -155,6 +172,8 @@ static bool:NearTailgate(playerid)
 static Cargo_SendAct(playerid, act)
 {
     gLastAct[playerid] = act;
+    // nothing to do for the job here: show the place button (shop doors, ...)
+    if (act == ACT_NONE && !gCarrying[playerid]) { Places_Check(playerid); return; }
     Act_Set(playerid, gActKey[act]);
 }
 
@@ -179,7 +198,7 @@ static Cargo_NewOrders(playerid)
 {
     for (new i = 0; i < CARGO_ORDERS; i++)
     {
-        new s = random(sizeof gShops), boxes = 3 + random(4);
+        new s = random(sizeof gShops), boxes = CARGO_BOXES;     // always a full load: 4 below, 4 on top
         new Float:d = VectorSize(gShops[s][0] - CARGO_X, gShops[s][1] - CARGO_Y, 0.0);
         gOrder[playerid][i][0] = s;
         gOrder[playerid][i][1] = boxes;

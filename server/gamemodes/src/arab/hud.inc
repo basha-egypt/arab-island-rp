@@ -37,28 +37,60 @@ static bool:gNeedsLoaded[MAX_PLAYERS], bool:gSleeping[MAX_PLAYERS], bool:gGpsAct
 static gNeedsTick;
 
 static const Float:gGpsPlaces[][3] = {
-    { 1742.9, -1861.6, 13.58 },     // Unity station (spawn)
-    { DEALER_X, DEALER_Y, DEALER_Z },  // car dealership (dealer.inc)
-    { 1481.0, -1771.0, 18.80 },     // driving school (license.inc)
-    { 2181.0, -2265.0, 13.55 },     // cargo warehouse (job_cargo.inc)
-    { 1172.0, -1323.0, 15.40 },     // All Saints hospital
-    { 1555.0, -1675.0, 16.20 },     // LSPD
-    { 1481.0, -1772.0, 18.80 },     // City Hall
-    { DEPOT_X, DEPOT_Y, DEPOT_Z },  // delivery depot
-    { 2074.0, -1831.0, 13.55 },     // Pay 'n' Spray
-    { 2495.0, -1687.0, 13.50 }      // Grove Street
+    { -148.1, 719.9, 8.9 },
+    { DEALER_X, DEALER_Y, DEALER_Z },
+    { LIC_X, LIC_Y, LIC_Z },
+    { CARGO_X, CARGO_Y, CARGO_Z },
+    { DEPOT_X, DEPOT_Y, DEPOT_Z },
+    { -411.0, 883.8, 13.8 },
+    { -138.5, 845.0, 8.0 },
+    { -105.8, 906.9, 7.0 },
+    { -2104.3, 482.9, 22.4 },
+    { 2039.2, 182.7, 16.5 },
+    { 1363.6, -1814.0, 9.7 },
+    { -1023.4, -477.9, 33.8 },
+    { -568.0, 2089.2, 4.0 },
+    { 598.0, 1984.2, 3.8 },
+    { 63.3, 2562.6, 18.3 },
+    { -1924.1, -1558.8, 308.2 },
+    { 1018.3, 1023.4, 28.4 },
+    { -242.7, -2339.4, 6.0 },
+    { 1588.8, 753.1, 13.1 },
+    { 2609.7, 182.7, 20.4 },
+    { -1533.8, 1593.8, 13.4 },
+    { -1463.7, 583.0, 19.1 },
+    { 948.3, 452.9, 31.0 },
+    { -82.6, 1478.7, 7.3 },
+    { -427.9, -202.7, 18.3 },
+    { -1663.9, -1093.4, 76.0 }
 };
 static const gGpsNames[][] = {
-    "محطة يونيتي (نقطة البداية)",
+    "المحروسة - العاصمة (نقطة البداية)",
     "معرض السيارات",
     "مركز تدريب القيادة",
-    "مستودع نقل البضائع",
+    "الميناء التجاري - نقل البضائع",
+    "المنطقة الصناعية - التوصيل",
     "المستشفى",
     "مركز الشرطة",
-    "البلدية",
-    "مقر وظيفة التوصيل",
-    "ورشة الرش",
-    "حي جروف ستريت"
+    "موقف العاصمة",
+    "عروس البحر",
+    "اللؤلؤة",
+    "واحة النخيل",
+    "منطقة الأهرامات",
+    "كفر الريف",
+    "ميت النيل",
+    "عزبة البحر",
+    "جبل الصخرة",
+    "المطار الدولي",
+    "قاعدة الجيش",
+    "كمبوند بريميوم",
+    "فلل فاخرة - الجزيرة",
+    "فلل فاخرة - الساحل",
+    "بنزينة 1",
+    "بنزينة 2",
+    "بنزينة 3",
+    "بنزينة 4",
+    "بنزينة 5"
 };
 
 // index 0 = stop animation (handled in the dialog), index 1 = military salute (mods/anims/hormat.ifp)
@@ -122,7 +154,7 @@ stock Hud_SaveNeeds(playerid)
 // ApplyAnimation of a library can be dropped. Touch every library on spawn.
 static PreloadAnimLibs(playerid)
 {
-    static const libs[][] = { "HORMAT", "BEACH", "CRACK", "GANGS", "DEALER", "ON_LOOKERS", "FOOD", "BAR" };
+    static const libs[][] = { "HORMAT", "BEACH", "CRACK", "GANGS", "DEALER", "ON_LOOKERS", "FOOD", "BAR", "SMOKING" };
     for (new i = 0; i < sizeof libs; i++) ApplyAnimation(playerid, libs[i], "null", 0.0, false, false, false, false, 0);
     return 1;
 }
@@ -176,7 +208,7 @@ public Hud_NeedsTimer()
             new Float:hp;
             GetPlayerHealth(i, hp);
             if (hp > 10.0) SetPlayerHealth(i, hp - 5.0);
-            SendClientMessage(i, COLOR_RED, gHunger[i] == 0 ? "أنت جائع! اكتب /eat" : "أنت عطشان! اكتب /drink");
+            SendClientMessage(i, COLOR_RED, gHunger[i] == 0 ? "أنت جائع! افتح الحقيبة وكُل شطيرة." : "أنت عطشان! افتح الحقيبة واشرب الماء.");
         }
         Hud_Sync(i);
         if (gNeedsTick % 5 == 0) Hud_SaveNeeds(i);
@@ -197,7 +229,7 @@ static Hud_WakeUp(playerid, bool:rested)
 
 static ShowGps(playerid)
 {
-    new list[512];
+    new list[2048];
     for (new i = 0; i < sizeof gGpsNames; i++)
     {
         strcat(list, gGpsNames[i]);
@@ -300,31 +332,9 @@ stock Hud_OnCommand(playerid, const cmd[], const params[])
     if (!strcmp(cmd, "/props", true) || !strcmp(cmd, "/vip", true))
         return SendClientMessage(playerid, COLOR_BLUE, "هذا القسم قادم قريبًا بإذن الله."), 1;
 
-    if (!strcmp(cmd, "/eat", true))
-    {
-        if (Player[playerid][pMoney] < EAT_PRICE)
-            return SendClientMessage(playerid, COLOR_GREY, "لا تملك مالًا كافيًا للطعام ($40)."), 1;
-        GiveMoney(playerid, -EAT_PRICE);
-        gHunger[playerid] = ClampNeed(gHunger[playerid] + 35);
-        ApplyAnimation(playerid, "FOOD", "EAT_Burger", 4.1, false, false, false, false, 0, SYNC_ALL);
-        format(msg, sizeof msg, "* %s يأكل.", GetRPName(playerid));
-        ProxMessage(playerid, CHAT_RANGE, COLOR_ME, msg);
-        Hud_Sync(playerid);
-        return 1;
-    }
-
-    if (!strcmp(cmd, "/drink", true))
-    {
-        if (Player[playerid][pMoney] < DRINK_PRICE)
-            return SendClientMessage(playerid, COLOR_GREY, "لا تملك مالًا كافيًا للشراب ($15)."), 1;
-        GiveMoney(playerid, -DRINK_PRICE);
-        gThirst[playerid] = ClampNeed(gThirst[playerid] + 40);
-        ApplyAnimation(playerid, "BAR", "dnk_stndM_loop", 4.1, false, false, false, false, 0, SYNC_ALL);
-        format(msg, sizeof msg, "* %s يشرب.", GetRPName(playerid));
-        ProxMessage(playerid, CHAT_RANGE, COLOR_ME, msg);
-        Hud_Sync(playerid);
-        return 1;
-    }
+    // food and water come only from the bag (bought at shops with /buy)
+    if (!strcmp(cmd, "/eat", true)) return Inventory_UseKey(playerid, "sandwich"), 1;
+    if (!strcmp(cmd, "/drink", true)) return Inventory_UseKey(playerid, "water"), 1;
 
     if (!strcmp(cmd, "/sleep", true))
     {

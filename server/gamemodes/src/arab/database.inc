@@ -46,6 +46,11 @@ stock Database_Init()
     DBExec("ALTER TABLE accounts ADD COLUMN playtime INTEGER DEFAULT 0");
     DBExec("ALTER TABLE accounts ADD COLUMN jail INTEGER DEFAULT 0");
     DBExec("ALTER TABLE accounts ADD COLUMN muted INTEGER DEFAULT 0");
+    // the world moved from Los Santos to Arab Island: positions saved on the old map
+    // are in the sea now, so forget them once (players start at the capital spawn)
+    DBExec("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v INTEGER DEFAULT 0)");
+    DBExec("UPDATE accounts SET x=0, y=0, z=0, a=0, interior=0 WHERE NOT EXISTS (SELECT 1 FROM meta WHERE k='island_map')");
+    DBExec("INSERT OR IGNORE INTO meta (k, v) VALUES ('island_map', 1)");
     DBExec("CREATE TABLE IF NOT EXISTS bans (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT COLLATE NOCASE, serial TEXT DEFAULT '', reason TEXT DEFAULT '', admin TEXT DEFAULT '', until INTEGER DEFAULT 0, made INTEGER DEFAULT 0)");
     // players from before the character screen already have their own skin
     DBExec("UPDATE accounts SET skin_chosen=1 WHERE skin<>60 AND skin_chosen=0");
@@ -123,6 +128,7 @@ stock SavePlayer(playerid)
         GetPlayerPos(playerid, Player[playerid][pX], Player[playerid][pY], Player[playerid][pZ]);
         GetPlayerFacingAngle(playerid, Player[playerid][pA]);
         Player[playerid][pInterior] = GetPlayerInterior(playerid);
+        Interiors_SavePos(playerid);   // inside a shop: come back at its door
     }
 
     new query[400];

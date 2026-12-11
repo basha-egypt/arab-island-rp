@@ -1,31 +1,28 @@
 {
-    "name":  "Arab Island RP",
-    "max_players":  50,
-    "language":  "Arabic",
-    "website":  "",
-    "announce":  false,
-    "network":  {
-                    "port":  7777
-                },
-    "pawn":  {
-                 "main_scripts":  [
-                                      "arab_rp"
-                                  ],
-                 "side_scripts":  [
-
-                                  ],
-                 "legacy_plugins":  [
-
-                                    ]
-             },
-    "rcon":  {
-                 "enable":  false,
-                 "password":  "CHANGE_ME_TO_A_LONG_RANDOM_PASSWORD"
-             },
-    "game":  {
-		"validate_animations": false,
-                 "use_entry_exit_markers":  false,
-                 "use_stunt_bonuses":  false,
-                 "use_player_ped_anims":  true
-             }
+    "name": "Arab Island RP",
+    "max_players": 50,
+    "language": "Arabic",
+    "website": "",
+    "announce": false,
+    "network": {
+        "port": 7777,
+        "stream_radius": 400.0
+    },
+    "pawn": {
+        "main_scripts": [
+            "arab_rp"
+        ],
+        "side_scripts": [],
+        "legacy_plugins": []
+    },
+    "rcon": {
+        "enable": false,
+        "password": "CHANGE_ME_TO_A_LONG_RANDOM_PASSWORD"
+    },
+    "game": {
+        "validate_animations": false,
+        "use_entry_exit_markers": false,
+        "use_stunt_bonuses": false,
+        "use_player_ped_anims": true
+    }
 }

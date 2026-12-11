@@ -73,8 +73,8 @@ stock Accounts_OnRequestClass(playerid)
 
     Player[playerid][pDialogShown] = true;
     TogglePlayerSpectating(playerid, true);
-    SetPlayerCameraPos(playerid, 1500.0, -1650.0, 90.0);
-    SetPlayerCameraLookAt(playerid, 1480.0, -1760.0, 20.0);
+    SetPlayerCameraPos(playerid, 175.0, 864.0, 30.0);
+    SetPlayerCameraLookAt(playerid, -148.1, 719.9, 15.0);
 
     if (LoadAccount(playerid)) ShowLoginDialog(playerid);
     else ShowRegisterDialog(playerid);

@@ -57,6 +57,32 @@ static bool:IsBlockedTestModel(model)
     return false;
 }
 
+// Nice paint colours for a random spawn (GTA colour ids): black, white, greys, red,
+// dark red, blue, dark blue, light blue, green, dark green, yellow, orange, brown, purple, silver.
+static const gNiceColors[] = { 0, 1, 8, 11, 3, 43, 79, 125, 2, 86, 44, 6, 219, 30, 147, 12 };
+
+stock Vehicles_RandomColor()
+{
+    return gNiceColors[random(sizeof gNiceColors)];
+}
+
+// "/v sultan 3 1": first word = model, then optional colours (0-255, or -1 random).
+static Vehicles_SplitArgs(const params[], word[], wsize, &c1, &c2)
+{
+    new i = 0, n = 0;
+    while (params[i] == ' ') i++;
+    while (params[i] != '\0' && params[i] != ' ' && n < wsize - 1) word[n++] = params[i++];
+    word[n] = '\0';
+    c1 = -1; c2 = -1;
+    while (params[i] == ' ') i++;
+    if (params[i] == '\0') return 0;
+    c1 = strval(params[i]);
+    while (params[i] != '\0' && params[i] != ' ') i++;
+    while (params[i] == ' ') i++;
+    if (params[i] != '\0') c2 = strval(params[i]);
+    return 1;
+}
+
 static FindVehicleModel(const text[])
 {
     if (text[0] >= '0' && text[0] <= '9') return strval(text);
@@ -82,11 +108,13 @@ stock Vehicles_OnCommand(playerid, const cmd[], const params[])
     {
         if (V_CMD_LEVEL > 0 && !IsAdminLevel(playerid, V_CMD_LEVEL)) return 0;
         if (params[0] == '\0')
-            return SendClientMessage(playerid, COLOR_GREY, "الاستخدام: /v [رقم الموديل 400-611 أو الاسم]  مثال: /v sultan"), 1;
+            return SendClientMessage(playerid, COLOR_GREY, "الاستخدام: /v [الموديل أو الاسم] [لون1] [لون2]  مثال: /v sultan 1 0  (بدون لون = لون عشوائي)"), 1;
         if (GetPlayerState(playerid) == PLAYER_STATE_DRIVER || GetPlayerState(playerid) == PLAYER_STATE_PASSENGER)
             return SendClientMessage(playerid, COLOR_GREY, "انزل من السيارة أولًا."), 1;
 
-        new model = FindVehicleModel(params);
+        new word[32], c1, c2;
+        Vehicles_SplitArgs(params, word, sizeof word, c1, c2);
+        new model = FindVehicleModel(word);
         if (model < 400 || model > 611)
             return SendClientMessage(playerid, COLOR_GREY, "لم يُعثر على السيارة. اكتب رقمًا من 400 إلى 611 أو جزءًا من الاسم."), 1;
         if (IsBlockedTestModel(model))
@@ -97,10 +125,11 @@ stock Vehicles_OnCommand(playerid, const cmd[], const params[])
         new Float:x, Float:y, Float:z, Float:a;
         GetPlayerPos(playerid, x, y, z);
         GetPlayerFacingAngle(playerid, a);
-        new vid = CreateVehicle(model, x, y, z + 0.5, a, -1, -1, -1);
+        if (c1 < 0 || c1 > 255) c1 = Vehicles_RandomColor();
+        if (c2 < 0 || c2 > 255) c2 = Vehicles_RandomColor();
+        new vid = CreateVehicle(model, x, y, z + 0.5, a, c1, c2, -1);
         if (vid == INVALID_VEHICLE_ID)
             return SendClientMessage(playerid, COLOR_RED, "تعذّر إنزال السيارة، فقد بلغ الخادم الحد الأقصى."), 1;
-        Mods_FixColors(vid);
 
         LinkVehicleToInterior(vid, GetPlayerInterior(playerid));
         SetVehicleVirtualWorld(vid, GetPlayerVirtualWorld(playerid));
@@ -108,8 +137,27 @@ stock Vehicles_OnCommand(playerid, const cmd[], const params[])
         gTestVehicle[playerid] = vid;
         Keys_SetOwner(vid, playerid);
 
-        new msg[96];
-        format(msg, sizeof msg, "أُنزلت سيارة %s (%d). اكتب /dv لإزالتها.", gVehicleNames[model - 400], model);
+        new msg[160];
+        format(msg, sizeof msg, "أُنزلت سيارة %s (%d) باللون %d/%d. /color لتغيير اللون، /dv لإزالتها.", gVehicleNames[model - 400], model, c1, c2);
+        SendClientMessage(playerid, COLOR_GREEN, msg);
+        return 1;
+    }
+
+    if (!strcmp(cmd, "/color", true) || !strcmp(cmd, "/colour", true))
+    {
+        new vid = GetPlayerVehicleID(playerid);
+        if (!vid || GetPlayerState(playerid) != PLAYER_STATE_DRIVER)
+            return SendClientMessage(playerid, COLOR_GREY, "اركب السيارة كسائق أولًا."), 1;
+        if (params[0] == '\0')
+            return SendClientMessage(playerid, COLOR_GREY, "الاستخدام: /color [لون1 0-255] [لون2]  مثال: /color 1 0  (أو /color -1 للون عشوائي)"), 1;
+        new str[48], word[2], c1, c2;
+        format(str, sizeof str, "x %s", params);   // same splitter, dummy first word
+        Vehicles_SplitArgs(str, word, sizeof word, c1, c2);
+        if (c1 < 0 || c1 > 255) c1 = Vehicles_RandomColor();
+        if (c2 < 0 || c2 > 255) c2 = Vehicles_RandomColor();
+        ChangeVehicleColours(vid, c1, c2);
+        new msg[64];
+        format(msg, sizeof msg, "تم تغيير اللون إلى %d/%d.", c1, c2);
         SendClientMessage(playerid, COLOR_GREEN, msg);
         return 1;
     }

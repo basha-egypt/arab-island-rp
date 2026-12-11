@@ -23,6 +23,7 @@ stock ShowHelp(playerid)
         "الشات:\n\
 /me [فعل]  - تؤدي فعلًا\n\
 /do [وصف]  - تصف ما حولك\n\
+/try [فعل]  - محاولة قد تنجح أو تفشل\n\
 /b [كلام]  - كلام خارج الرول (OOC)\n\
 /s [كلام]  - تصرخ\n\n\
 معلومات:\n\
@@ -30,8 +31,9 @@ stock ShowHelp(playerid)
 /id  - هويتك   /gps  - الخريطة   /loc  - إرسال موقعك\n\
 /anim  - الحركات   /report  - مراسلة المشرفين\n\n\
 الحياة:\n\
-/eat  - الأكل ($40)   /drink  - الشرب ($15)   /sleep  - النوم\n\
-/mv  - قائمة السيارة (محرك، أنوار، قفل)\n\n\
+/eat  - كُل من الحقيبة   /drink  - اشرب من الحقيبة   /buy  - الشراء من المتجر   /sleep  - النوم\n\
+/mv  - قائمة السيارة (محرك، أنوار، قفل)\n\
+/call [رقم]  - اتصال   /pickup  - رد   /hangup  - إنهاء   /mynumber  - رقمك\n\n\
 التجربة:\n\
 /v [رقم أو اسم]  - إنزال سيارة للتجربة\n\
 /dv  - إزالة سيارة التجربة\n\n\
@@ -76,6 +78,16 @@ stock Chat_OnCommand(playerid, const cmd[], const params[])
     {
         if (params[0] == '\0') return SendClientMessage(playerid, COLOR_GREY, "الاستخدام: /do [وصف]"), 1;
         format(msg, sizeof msg, "* %s (( %s ))", params, GetRPName(playerid));
+        ProxMessage(playerid, CHAT_RANGE, COLOR_ME, msg);
+        return 1;
+    }
+
+    // /try: an action that may fail (50/50), everyone around sees the result
+    if (!strcmp(cmd, "/try", true))
+    {
+        if (params[0] == '\0') return SendClientMessage(playerid, COLOR_GREY, "الاستخدام: /try [فعل]"), 1;
+        if (random(2)) format(msg, sizeof msg, "* %s يحاول %s ونجح.", GetRPName(playerid), params);
+        else           format(msg, sizeof msg, "* %s يحاول %s وفشل.", GetRPName(playerid), params);
         ProxMessage(playerid, CHAT_RANGE, COLOR_ME, msg);
         return 1;
     }

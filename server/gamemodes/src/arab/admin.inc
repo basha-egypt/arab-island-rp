@@ -30,9 +30,9 @@
 #define JAIL_Y              77.5
 #define JAIL_Z              1001.04
 #define JAIL_INT            6
-#define JAIL_OUT_X          1544.8      // in front of the police station
-#define JAIL_OUT_Y          -1675.5
-#define JAIL_OUT_Z          13.56
+#define JAIL_OUT_X          -138.5      // police HQ (map v15), Giza
+#define JAIL_OUT_Y          841.0
+#define JAIL_OUT_Z          8.0
 
 static Text3D:gDutyLabel[MAX_PLAYERS] = { INVALID_3DTEXT_ID, ... };
 static gSpecTarget[MAX_PLAYERS] = { INVALID_PLAYER_ID, ... };
@@ -531,8 +531,9 @@ stock Admin_OnCommand(playerid, const cmd[], const params[])
         else if (!strcmp(params, "license", true))  { x = LIC_X; y = LIC_Y + 2.0; z = LIC_Z; }
         else if (!strcmp(params, "station", true))  { x = SPAWN_X; y = SPAWN_Y; z = SPAWN_Z; }
         else if (!strcmp(params, "lspd", true))     { x = JAIL_OUT_X; y = JAIL_OUT_Y; z = JAIL_OUT_Z; }
-        else if (!strcmp(params, "hospital", true)) { x = 1172.0; y = -1323.0; z = 15.4; }
-        else return SendClientMessage(playerid, COLOR_GREY, "الاستخدام: /tpl dealer | cargo | license | station | lspd | hospital"), 1;
+        else if (!strcmp(params, "hospital", true)) { x = -411.0; y = 880.0; z = 14.3; }
+        else if (!strcmp(params, "maint", true))    { x = -385.0; y = 409.0; z = 13.5; }
+        else return SendClientMessage(playerid, COLOR_GREY, "الاستخدام: /tpl dealer | cargo | license | station | lspd | hospital | maint"), 1;
         if (IsPlayerInAnyVehicle(playerid)) RemovePlayerFromVehicle(playerid);
         SetPlayerInterior(playerid, 0);
         SetPlayerVirtualWorld(playerid, 0);

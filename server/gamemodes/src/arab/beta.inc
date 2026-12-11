@@ -20,8 +20,8 @@
 #endif
 #define _arab_beta_included
 
-#define BETA_ENABLED        true
-#define MIN_APP_VERSION     5           // app versionCode; raise it with every required update
+#define BETA_ENABLED        false   // open test: no tester codes
+#define MIN_APP_VERSION     6           // app versionCode; raise it with every required update
 #define BETA_TIMEOUT_S      10
 #define DIALOG_BETA         130
 
@@ -112,6 +112,7 @@ static Beta_AskCode(playerid, const why[])
 stock Beta_AfterLogin(playerid)
 {
     Admin_CheckOwner(playerid);   // owners skip the tester code
+    if (!BETA_ENABLED) { Beta_Pass(playerid, ""); return; }   // open test: straight in
     gBetaDevice[playerid][0] = '\0';
     gBetaWaiting[playerid] = true;
     SendClientMessage(playerid, -1, "#ARBETA:req");
@@ -199,7 +200,14 @@ stock Beta_OnCommand(playerid, const cmd[], const params[])
         // The code is typed in the app (launcher) before "Play", not in a dialog here:
         // tell the app to forget the bad code so it asks again next time, and leave.
         gBetaWaiting[playerid] = false;
-        SendClientMessage(playerid, -1, "#ARBETA:bad");
+        // reason for the app: none (no code), used (another device), wrong, error
+        new tag[8] = "wrong";
+        if (code[0] == '-' || code[0] == '\0') tag = "none";
+        else if (strfind(why, "جهاز آخر") != -1) tag = "used";
+        else if (strfind(why, "تعذّر") != -1) tag = "error";
+        new bad[24];
+        format(bad, sizeof bad, "#ARBETA:bad:%s", tag);
+        SendClientMessage(playerid, -1, bad);
         new msg[160];
         if (code[0] == '-' || code[0] == '\0')
             format(msg, sizeof msg, "هذه نسخة تجريبية للمختبرين. أدخل كود المختبرين في التطبيق عند الضغط على «العب».");

@@ -15,12 +15,12 @@
 #endif
 #define _arab_license_included
 
-#define LIC_X           1481.0
-#define LIC_Y           -1771.0
-#define LIC_Z           18.80
-#define LIC_CAR_X       1482.0
-#define LIC_CAR_Y       -1738.0
-#define LIC_CAR_Z       13.55
+#define LIC_X           -360.0
+#define LIC_Y           283.0
+#define LIC_Z           11.1
+#define LIC_CAR_X       -330.0
+#define LIC_CAR_Y       283.0
+#define LIC_CAR_Z       10.8
 #define LIC_CAR_A       270.0
 #define LIC_MODEL       566         // Honda Civic Type R mod
 #define LIC_PRICE       500
@@ -30,13 +30,13 @@
 static const Float:gRoute[][3] =
 {
     // a ~1 km loop on real roads (built from the game road nodes, a marker at every turn)
-    {1429.4, -1702.2, 13.38},
-    {1429.4, -1571.0, 13.25},
-    {1484.8, -1440.8, 13.38},
-    {1631.1, -1440.9, 13.38},
-    {1657.9, -1569.2, 13.38},
-    {1529.5, -1612.4, 13.38},
-    {1499.5, -1732.2, 13.38}
+    {-248.0, 283.0, 8.4},
+    {-148.0, 283.0, 6.5},
+    {-148.0, 358.0, 7.3},
+    {-148.0, 433.0, 8.0},
+    {-248.0, 433.0, 9.7},
+    {-348.0, 433.0, 11.7},
+    {-348.0, 358.0, 10.8}
 };
 
 static gTestCar[MAX_PLAYERS] = { INVALID_VEHICLE_ID, ... };
